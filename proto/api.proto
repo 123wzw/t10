@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package edgescriptor;
+
+message SensorData {
+    string gateway_id = 1;
+    string sensor_id = 2;
+    SensorType sensor_type = 3;
+    float value = 4;
+    string unit = 5;
+    int64 timestamp = 6;
+    map<string, string> metadata = 7;
+}
+
+enum SensorType {
+    UNKNOWN = 0;
+    TEMPERATURE = 1;
+    HUMIDITY = 2;
+    PRESSURE = 3;
+    LIGHT = 4;
+    MOTION = 5;
+    VIBRATION = 6;
+    VOLTAGE = 7;
+    CURRENT = 8;
+    POWER = 9;
+}
+
+message WasmModule {
+    string module_id = 1;
+    string name = 2;
+    bytes wasm_binary = 3;
+    string version = 4;
+    int64 created_at = 5;
+    map<string, string> config = 6;
+}
+
+message DeployRequest {
+    string gateway_id = 1;
+    WasmModule module = 2;
+}
+
+message DeployResponse {
+    bool success = 1;
+    string message = 2;
+    string deployment_id = 3;
+    int64 deployed_at = 4;
+}
+
+message GatewayStatus {
+    string gateway_id = 1;
+    GatewayHealth health = 2;
+    repeated string active_modules = 3;
+    int32 connected_sensors = 4;
+    float cpu_usage = 5;
+    float memory_usage = 6;
+    int64 last_heartbeat = 7;
+}
+
+enum GatewayHealth {
+    OFFLINE = 0;
+    ONLINE = 1;
+    DEGRADED = 2;
+    ERROR = 3;
+}
+
+message LogEntry {
+    string gateway_id = 1;
+    string module_id = 2;
+    LogLevel level = 3;
+    string message = 4;
+    int64 timestamp = 5;
+    map<string, string> context = 6;
+}
+
+enum LogLevel {
+    DEBUG = 0;
+    INFO = 1;
+    WARN = 2;
+    ERROR = 3;
+    CRITICAL = 4;
+}
+
+message MqttMessage {
+    string topic = 1;
+    bytes payload = 2;
+    int32 qos = 3;
+    bool retain = 4;
+}
+
+service GatewayService {
+    rpc DeployWasmModule(DeployRequest) returns (DeployResponse);
+    rpc GetGatewayStatus(GatewayStatusRequest) returns (GatewayStatus);
+    rpc StreamSensorData(SensorDataStreamRequest) returns (stream SensorData);
+    rpc StreamLogs(LogStreamRequest) returns (stream LogEntry);
+}
+
+message GatewayStatusRequest {
+    string gateway_id = 1;
+}
+
+message SensorDataStreamRequest {
+    string gateway_id = 1;
+    repeated string sensor_ids = 2;
+}
+
+message LogStreamRequest {
+    string gateway_id = 1;
+    string module_id = 2;
+    LogLevel min_level = 3;
+}

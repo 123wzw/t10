@@ -1,0 +1,29 @@
+{
+  "name": "edgescriptor",
+  "version": "1.0.0",
+  "description": "IoT Edge Gateway Management Dashboard",
+  "main": "gateway/server.js",
+  "scripts": {
+    "start": "node gateway/server.js",
+    "dev": "node gateway/server.js",
+    "build:web": "esbuild web/dashboard.tsx --bundle --outfile=public/dashboard.js --platform=browser --loader:.tsx=tsx",
+    "build:compiler": "cd compiler && cargo build --release"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "mqtt": "^5.0.5",
+    "protobufjs": "^7.2.5",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "node-fetch": "^3.3.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "level": "^8.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.19.5",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0"
+  }
+}
